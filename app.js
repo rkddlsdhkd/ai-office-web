@@ -598,12 +598,6 @@
     syncControls();
     bindEvents();
 
-    try {
-      await Promise.all([pollOffice(), pollRoom()]);
-      acknowledgeRoom();
-    } catch (error) {
-      if (error.message !== "unauthorized") toast(error.message);
-    }
     setTab(state.tab);
   }
 

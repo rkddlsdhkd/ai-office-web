@@ -5,7 +5,7 @@ import pathlib
 
 import quickjs
 
-APP = pathlib.Path("/workspace/ai-office-web/app.js").read_text(encoding="utf-8")
+APP = (pathlib.Path(__file__).resolve().parents[1] / "app.js").read_text(encoding="utf-8")
 APP = APP.replace(
     "  init();\n})();",
     "  window.__test = { itemNodes, parseMeetingMessage, state, syncControls, renderThread };\n  init();\n})();",
