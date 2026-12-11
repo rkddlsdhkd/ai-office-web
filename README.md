@@ -67,11 +67,15 @@ app.js       로그인, 폴링(25초/28초), 말풍선 렌더링, 회의 배지
 config.js    공개 값 2개 (GOOGLE_CLIENT_ID, RELAY_URL)
 ```
 
-## Pages 켜기
+## 배포 방식 (중요)
 
-```bash
-gh api -X POST repos/rkddlsdhkd/ai-office-web/pages \
-  -f build_type=legacy -f source[branch]=main -f source[path]=/
-```
+이 저장소의 GitHub Pages는 **`gh-pages` 브랜치**에서 배포되고 있습니다.
+(저장소를 만든 직후 `gh-pages` 브랜치를 푸시해 Pages가 자동으로 켜졌고, Pickle의 GitHub 연결에는 Pages 설정 권한이 없어 소스를 바꾸지 못했습니다.)
 
-또는 저장소 Settings → Pages → Source: `Deploy from a branch` → `main` / `/ (root)`.
+- 수정을 사이트에 반영: `git push origin main:gh-pages`
+- 소스를 `main`으로 바꾸고 싶다면 저장소 **Settings → Pages → Source**를 `Deploy from a branch` → `main` / `/ (root)`로 바꾸면 됩니다. 그때부터는 `main` 푸시만으로 배포됩니다.
+
+## 지금 상태
+
+`config.js`가 아직 placeholder라 로그인 화면에 "설정이 필요해요" 안내가 표시됩니다.
+Render 배포 후 `RELAY_URL`, Google OAuth 클라이언트 생성 후 `GOOGLE_CLIENT_ID`를 채워 커밋하면 바로 동작합니다.
