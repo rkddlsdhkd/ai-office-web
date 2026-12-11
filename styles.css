@@ -37,6 +37,9 @@
 
 * { box-sizing: border-box; }
 
+/* hidden 속성이 display 선언에 밀리지 않도록 */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
