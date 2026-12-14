@@ -21,8 +21,12 @@
   const SPEAKER = {
     pickle: { name: "피클", emoji: "🥒", cls: "pickle" },
     muse: { name: "메타 뮤즈", emoji: "🎨", cls: "muse" },
+    gemini: { name: "제미나이", emoji: "✨", cls: "gemini" },
     me: { name: "나", emoji: "🙂", cls: "me" },
   };
+
+  const TURN_CHOICES = [3, 4, 6, 9];
+  const DEFAULT_TURNS = 4;
 
   const state = {
     token: sessionStorage.getItem(TOKEN_KEY) || "",
@@ -30,9 +34,10 @@
     tab: "office",
     target: sessionStorage.getItem(TARGET_KEY) === "pickle" ? "pickle" : "muse",
     mode: sessionStorage.getItem(MODE_KEY) === "meeting" ? "meeting" : "single",
-    turns: [4, 6, 8].includes(Number(sessionStorage.getItem(TURNS_KEY)))
+    gemini: null,
+    turns: TURN_CHOICES.includes(Number(sessionStorage.getItem(TURNS_KEY)))
       ? Number(sessionStorage.getItem(TURNS_KEY))
-      : 4,
+      : DEFAULT_TURNS,
     office: [],
     room: [],
     officeAcked: new Set(),
@@ -61,6 +66,8 @@
     officeStatus: $("office-status"),
     modeSeg: $("mode-seg"),
     turnPills: $("turn-pills"),
+    pillsNote: document.querySelector(".pills-note"),
+    geminiChip: $("gemini-chip"),
     roomThread: $("room-thread"),
     roomForm: $("room-form"),
     roomInput: $("room-input"),
@@ -119,7 +126,9 @@
   }
 
   function speakerFor(source) {
-    return source === "pickle" ? SPEAKER.pickle : SPEAKER.muse;
+    if (source === "pickle") return SPEAKER.pickle;
+    if (source === "gemini") return SPEAKER.gemini;
+    return SPEAKER.muse;
   }
 
   function parseMeetingMessage(message) {
@@ -317,7 +326,33 @@
 
   function updateRoomHint() {
     dom.roomHint.textContent =
-      state.mode === "meeting" ? `${state.turns}턴 회의` : "1회 질문";
+      state.mode === "meeting" ? `${state.turns}턴 회의 · 뮤즈·제미나이·피클` : "1회 질문";
+  }
+
+  function updateGeminiChip() {
+    if (!dom.geminiChip) return;
+    if (state.gemini === true) {
+      dom.geminiChip.hidden = false;
+      dom.geminiChip.classList.remove("off");
+      dom.geminiChip.textContent = "✨ 제미나이 연결됨 — 뮤즈 → 제미나이 → 피클 3자 토론";
+    } else if (state.gemini === false) {
+      dom.geminiChip.hidden = false;
+      dom.geminiChip.classList.add("off");
+      dom.geminiChip.textContent = "제미나이 키가 아직 없어 뮤즈·피클 2자로 진행해요.";
+    } else {
+      dom.geminiChip.hidden = true;
+    }
+  }
+
+  async function checkGemini() {
+    try {
+      const response = await fetch(`${RELAY_URL}/healthz`);
+      const body = await response.json();
+      state.gemini = Boolean(body && body.gemini);
+    } catch (error) {
+      state.gemini = null;
+    }
+    updateGeminiChip();
   }
 
   function updatePlaceholders() {
@@ -339,6 +374,7 @@
       button.classList.toggle("active", button.dataset.mode === state.mode);
     });
     dom.turnPills.hidden = state.mode !== "meeting";
+    if (dom.pillsNote) dom.pillsNote.hidden = state.mode !== "meeting";
     dom.turnPills.querySelectorAll(".pill").forEach((button) => {
       button.classList.toggle("active", Number(button.dataset.turns) === state.turns);
     });
@@ -550,7 +586,7 @@
       const button = event.target.closest(".pill");
       if (!button) return;
       const turns = Number(button.dataset.turns);
-      if ([4, 6, 8].includes(turns)) {
+      if (TURN_CHOICES.includes(turns)) {
         state.turns = turns;
         sessionStorage.setItem(TURNS_KEY, String(turns));
         syncControls();
@@ -597,6 +633,7 @@
     dom.meEmail.textContent = state.email;
     syncControls();
     bindEvents();
+    checkGemini();
 
     setTab(state.tab);
   }
