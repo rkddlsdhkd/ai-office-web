@@ -67,8 +67,9 @@
     <main id="tab-room" class="panel" hidden>
       <div class="room-head">
         <span class="room-title">자동 회의방</span>
-        <span class="room-hint" id="room-hint">4턴 회의</span>
+        <span class="room-hint" id="room-hint">4턴 회의 · 뮤즈·제미나이·피클</span>
       </div>
+      <p class="gemini-chip" id="gemini-chip" hidden></p>
 
       <div id="room-thread" class="thread room-thread" aria-live="polite"></div>
 
@@ -79,11 +80,13 @@
             <button class="seg" data-mode="meeting" type="button">🤝 자동 회의</button>
           </div>
           <div class="pills" id="turn-pills" hidden>
+            <button class="pill" data-turns="3" type="button">3턴</button>
             <button class="pill active" data-turns="4" type="button">4턴</button>
             <button class="pill" data-turns="6" type="button">6턴</button>
-            <button class="pill" data-turns="8" type="button">8턴</button>
+            <button class="pill" data-turns="9" type="button">9턴</button>
           </div>
         </div>
+        <p class="pills-note">3·6·9턴은 메타 뮤즈 → 제미나이 → 피클 1·2·3바퀴예요.</p>
         <form id="room-form" class="composer-row">
           <textarea id="room-input" rows="2" maxlength="8000"
             placeholder="메타 뮤즈에게 한 가지 질문을 적어 주세요"></textarea>

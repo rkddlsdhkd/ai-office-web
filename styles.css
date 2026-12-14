@@ -12,6 +12,8 @@
   --mint-ink: #14513c;
   --lavender: #e6dffb;
   --lavender-ink: #3d2f7a;
+  --gemini: #dbe8ff;
+  --gemini-ink: #17356f;
   --accent: #1d4ed8;
   --danger: #b3261e;
   --radius: 16px;
@@ -31,6 +33,8 @@
     --mint-ink: #d5f7e9;
     --lavender: #332a5c;
     --lavender-ink: #ece6ff;
+    --gemini: #223a5e;
+    --gemini-ink: #dceaff;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   }
 }
@@ -223,6 +227,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .pills { display: inline-flex; gap: 6px; }
 
+.pills-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.gemini-chip {
+  margin: 0 0 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.4;
+  background: var(--gemini);
+  color: var(--gemini-ink);
+  font-weight: 600;
+}
+
+.gemini-chip.off {
+  background: var(--surface-sub);
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
 .pill {
   border: 1px solid var(--line);
   background: var(--surface);
@@ -286,6 +314,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .row.me .avatar { background: var(--yellow); border-color: transparent; }
 .row.pickle .avatar { background: var(--mint); border-color: transparent; }
 .row.muse .avatar { background: var(--lavender); border-color: transparent; }
+.row.gemini .avatar { background: var(--gemini); border-color: transparent; }
 
 .stack {
   display: flex;
@@ -348,6 +377,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-color: transparent;
   border-bottom-left-radius: 6px;
 }
+
+.row.gemini .bubble {
+  background: var(--gemini);
+  color: var(--gemini-ink);
+  border-color: transparent;
+  border-bottom-left-radius: 6px;
+}
+
+.row.gemini .meta .name { color: var(--gemini-ink); }
 
 .bubble .topic {
   display: block;

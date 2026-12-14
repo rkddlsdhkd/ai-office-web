@@ -8,7 +8,7 @@ import quickjs
 APP = (pathlib.Path(__file__).resolve().parents[1] / "app.js").read_text(encoding="utf-8")
 APP = APP.replace(
     "  init();\n})();",
-    "  window.__test = { itemNodes, parseMeetingMessage, state, syncControls, renderThread };\n  init();\n})();",
+    "  window.__test = { itemNodes, parseMeetingMessage, state, syncControls, renderThread, TURN_CHOICES };\n  init();\n})();",
 )
 
 SHIM = r"""
@@ -53,6 +53,7 @@ globalThis.document = {
   createElement: (t) => new Node(t),
   createTextNode: (t) => new TextNode(t),
   getElementById: (id) => (nodes[id] = nodes[id] || new Node("div")),
+  querySelector: () => null,
   querySelectorAll: () => [],
 };
 globalThis.window = globalThis;
@@ -109,8 +110,21 @@ def main():
         "created_at": "2026-12-11T09:00:00Z", "replied_at": "2026-12-11T09:02:00Z",
         "meeting_id": None, "turn_index": 1, "max_turns": 1, "turns_left": 0, "acked": True,
     }
+    gemini_turn = {
+        "id": "itm_9", "seq": 9, "source": "gemini", "status": "done",
+        "message": "[자동 회의 2/3] 12월 매장 이벤트\n\n[상대 직전 답변 · 메타 뮤즈]\n1) 크리스마스 요금제 상담 이벤트",
+        "reply": "팩트: 지난해 12월 상담 전환율 18%. 리스크: 재고 3개뿐입니다.",
+        "created_at": "2026-12-11T08:02:00Z", "replied_at": "2026-12-11T08:02:04Z",
+        "meeting_id": "mtg_1", "turn_index": 2, "max_turns": 3, "turns_left": 1, "acked": False,
+        "include_gemini": True,
+    }
 
-    for label, item in (("meeting turn 1", meeting_turn1), ("meeting turn 2", turn2), ("one question", single)):
+    for label, item in (
+        ("meeting turn 1", meeting_turn1),
+        ("meeting turn 2", turn2),
+        ("gemini turn", gemini_turn),
+        ("one question", single),
+    ):
         raw = ctx.eval(
             f"JSON.stringify(window.__test.itemNodes({json.dumps(item, ensure_ascii=False)}).map(serialize))"
         )
@@ -124,6 +138,22 @@ def main():
         + "))"
     )
     print("parsed:", parsed)
+
+    # --- gemini badge / colour -------------------------------------------
+    raw = ctx.eval(
+        f"JSON.stringify(window.__test.itemNodes({json.dumps(gemini_turn, ensure_ascii=False)}).map(serialize))"
+    )
+    nodes = json.loads(raw)
+    assert nodes[0]["cls"] == "divider done", nodes[0]
+    assert "제미나이 답변 완료" in nodes[0]["text"], nodes[0]
+    assert nodes[1]["cls"] == "row gemini", nodes[1]
+    assert "제미나이" in json.dumps(nodes[1], ensure_ascii=False)
+    print("gemini badge: PASS (divider '제미나이 답변 완료', row class 'row gemini')")
+
+    # --- 3·6·9 turn pills -------------------------------------------------
+    pills = ctx.eval("JSON.stringify(window.__test.TURN_CHOICES || null)")
+    assert json.loads(pills) == [3, 4, 6, 9], pills
+    print("turn choices:", pills)
 
 
 if __name__ == "__main__":
